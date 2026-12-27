@@ -388,13 +388,13 @@ const shots=[
   {d:V(0,1,.002),t:V(0,0,0),w:small?31:62,h:small?31:15}];
 let vw=0,vh=0,wide=true;
 function resize(){vw=innerWidth;vh=canvas.clientHeight;wide=vw>860;gl.setSize(vw,vh,false);cam.aspect=vw/vh}
-const free=[]; // on phones: [centre, height] of the space each scene's text leaves, as a share of the screen
+const free=[]; // for phones and the final word: [centre, height] of the space each scene's text leaves, as a share of the screen
 function measure(){document.querySelectorAll('.pin').forEach((pin,i)=>{const H=pin.offsetHeight,A=pin.firstElementChild,Z=pin.lastElementChild;
   const [a,b]=i===4?[76,A.offsetTop-14]:[Z.offsetTop+Z.offsetHeight+14,H-14];free[i]=[(a+b)/2/vh,Math.max(.16,(b-a)/vh)]})}
 resize();measure();addEventListener('resize',()=>{resize();measure()});document.fonts.ready.then(measure);document.getElementById('kind').addEventListener('click',measure);
-const dist=i=>{const s=shots[i],fx=i===4?.92:wide?.56:.96,fy=wide?(i===4?.56:.8):free[i][1],t=Math.tan(cam.fov*Math.PI/360);
+const dist=i=>{const s=shots[i],fx=i===4?.92:wide?.56:.96,fy=wide&&i<4?.8:free[i][1],t=Math.tan(cam.fov*Math.PI/360);
   return Math.max(s.w/(2*t*cam.aspect*fx),s.h/(2*t*fy))};
-const shift=i=>wide?(i===4?[0,.16]:[-.2,0]):[0,.5-free[i][0]];
+const shift=i=>wide&&i<4?[-.2,0]:[0,.5-free[i][0]];
 const dir=V(0,0,0),tgt=V(0,0,0);
 function shoot(a,b,k,t){const A=shots[a],B=shots[b];
   dir.copy(A.d).normalize().lerp(tgt.copy(B.d).normalize(),k);if(a===0&&!still)dir.x+=Math.sin(t*.25)*.05*(1-k);dir.normalize();
